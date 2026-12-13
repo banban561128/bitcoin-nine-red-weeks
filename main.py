@@ -1,42 +1,58 @@
-"""Entry for make.fun: "Bitcoin Next Friday: One Number, One Reason".
+"""Nine Red Weeks, One Green Close
 
-Title: Nine Red Weeks, One Green Close
+Entry for the make.fun contest "Bitcoin Next Friday: One Number, One Reason".
 
-One number, one mechanism. BTC sits near $47.6k after nine straight red weeks with sentiment at extreme fear; a first green weekly close into thin December books forces short covering, and $51,240 is the level that squeeze reaches before Friday. The numbers (nine weeks, a print of 7) are the verifiable anchors, not decoration.
+Why this line works:
+    Bitcoin sits near $47.6k after nine consecutive red weekly closes, and
+    the Fear & Greed index has printed 7 -- deep in extreme-fear territory,
+    where positioning is crowded on the short side and almost everyone who
+    wanted to sell has already sold. In that setup the trigger is not good
+    news; it is simply the first green weekly close. A green close breaks
+    the streak, invalidates the shorts' thesis, and forces them to cover
+    into thin December order books, where holiday liquidity is shallow and
+    buy orders move price further than they would in a normal month.
 
-Running this module writes exactly that line to /output/entry.txt, after
-checking it is a single line of 1-160 characters (the competition
-gate). The line is 141 characters.
+    $51,240 is the squeeze target that follows from that mechanism: roughly
+    an 8% snap-back from ~$47.6k, large enough to hurt crowded shorts and
+    cascade through stops above the recent range, but not a euphoric
+    moonshot -- just the mechanical result of forced covering meeting a
+    thin book. One number, one reason: capitulation plus a streak-breaking
+    green close equals a short squeeze.
 """
 
-import os
+from pathlib import Path
 
-ENTRY = '$51,240 by Friday: after nine red weeks and a Fear & Greed print of 7, the first green close forces shorts to cover into thin December books.'
+ENTRY = (
+    "$51,240 by Friday: after nine red weeks and a Fear & Greed print of 7, "
+    "the first green close forces shorts to cover into thin December books."
+)
 
-OUTPUT_PATH = "/output/entry.txt"
-MIN_CHARS = 1
+OUTPUT_PATH = Path("/output/entry.txt")
 MAX_CHARS = 160
 
 
-def validate_entry(text: str) -> None:
-    """Check the entry against the competition gate: one line, in range, no padding."""
-    if not (MIN_CHARS <= len(text) <= MAX_CHARS):
-        raise ValueError(
-            f"entry must be {MIN_CHARS}-{MAX_CHARS} characters, got {len(text)}"
-        )
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
-    if text != text.strip():
+def validate(entry: str) -> None:
+    """Enforce the contest format: one line, 1-160 chars, no padding.
+
+    Raises ValueError with a specific reason so a malformed entry fails
+    loudly here instead of being silently rejected at submission time.
+    """
+    if entry != entry.strip():
         raise ValueError("entry must not have leading or trailing whitespace")
-    if not text.strip():
-        raise ValueError("entry must not be only whitespace")
+    if "\n" in entry or "\r" in entry:
+        raise ValueError("entry must be a single line")
+    if not 1 <= len(entry) <= MAX_CHARS:
+        raise ValueError(
+            f"entry must be 1-{MAX_CHARS} characters, got {len(entry)}"
+        )
 
 
 def main() -> None:
-    validate_entry(ENTRY)
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write(ENTRY + "\n")
+    validate(ENTRY)
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(ENTRY + "\n", encoding="utf-8")
+    print(f"Wrote {len(ENTRY)}-character entry to {OUTPUT_PATH}:")
+    print(ENTRY)
 
 
 if __name__ == "__main__":
